@@ -9,10 +9,12 @@ gradients except one hatch texture. Emphasis is made with **polarity** (ink on
 paper / paper on ink), the weight of a hairline, and letter-spacing.
 
 ```
-amplib-ui.css     the whole system — tokens, hypertokens, base, components
-demo.html        kitchen sink; open it directly, no server needed
-HYPERTOKENS.md   the portable guidance this system was built from
-README.md        this file
+amplib-ui.css       the tool language — tokens, hypertokens, base, components
+amplib-gallery.css  the exhibit language — see "The gallery" below
+demo.html           kitchen sink; open it directly, no server needed
+gallery-demo.html   the same, for the gallery; also needs no server
+HYPERTOKENS.md      the portable guidance this system was built from
+README.md           this file
 ```
 
 No build step, no dependencies, no JavaScript. Drop the stylesheet in.
@@ -354,6 +356,47 @@ the answer is a hypertoken or a recipe, not more utilities.
 - **The scale stops where the tools stop.** No cards, modal system, tooltips,
   menus, or icon set — those are unearned here. Add one when a second screen
   needs it, and add it as a recipe composed from existing hypertokens.
+
+## The gallery
+
+`amplib-gallery.css` is a second, standalone stylesheet for the pages where
+finished work hangs — stega.now/live and stega.now/geese are its origin. It is
+deliberately the opposite pole from the tool language: serif and letter-spaced
+where the tools are monospaced, dark rooms where the tools are paper and ink,
+brightness where the tools use polarity. The two files do not depend on each
+other and are not meant to be mixed on one page.
+
+Its vocabulary is the exhibit:
+
+| recipe       | for                                                          |
+| ------------ | ------------------------------------------------------------ |
+| `.gallery`   | a deck of rooms, one per viewport, snap-scrolled — vertical, or a promenade with `data-axis="x"` |
+| `.room`      | one full-viewport stop; `--gal-backdrop: url(…)` hangs a veiled enlargement behind the work |
+| `.placard`   | an intro or colophon — serif text on solid black             |
+| `.work`      | the chromeless toggle button a piece hangs in; state is `aria-pressed` |
+| `.rail`      | a snap-scrolling strip of works sharing one wall             |
+| `.gal-ghost` | withdrawn from view but still holding its place              |
+| `.gal-glow`  | the halo a work casts on the room                            |
+
+Attention is brightness: a work rests at `--gal-dim` and comes to full light
+under hover or `aria-pressed="true"`; a rail rests deeper so the lit work
+reads as current. Encoded pixels are the subject, so imagery is never
+smoothed. The works themselves are in colour — the no-colour rule is about
+the room, not the art.
+
+While a piece is decoding, mark `data-loading` and its stand-in breathes. Put
+it on the work itself — the precise case, and the only one that reads right
+for a single work inside a rail — or on the room, when the room holds one
+stand-in of its own. Either way a rail of other works keeps still.
+
+`--gal-backdrop` needs an *absolute* URL (`img.src`, not the `src` attribute):
+a relative `url()` inside a custom property resolves against the stylesheet
+that consumes it, not the page that set it.
+
+`gallery-demo.html` is the kitchen sink for all of this — both axes, a room
+with its own backdrop and one sharing the page's, a rail, and the decode
+pulse. It paints every work with a canvas at load, so it needs no assets and
+opens straight off disk.
 
 ## Extending it
 
