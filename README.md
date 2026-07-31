@@ -11,11 +11,16 @@ paper / paper on ink), the weight of a hairline, and letter-spacing.
 ```
 amplib-ui.css       the tool language — tokens, hypertokens, base, components
 amplib-gallery.css  the exhibit language — see "The gallery" below
+amplib-docs.css     the reference language — see "The reference" below
 demo.html           kitchen sink; open it directly, no server needed
 gallery-demo.html   the same, for the gallery; also needs no server
 HYPERTOKENS.md      the portable guidance this system was built from
 README.md           this file
 ```
+
+Three languages, one page each. Load exactly one: the tool file and the
+reference file define the same names at different scales, and the gallery is
+a different vocabulary entirely.
 
 No build step, no dependencies, no JavaScript. Drop the stylesheet in.
 
@@ -153,7 +158,11 @@ component required.
 `.ht-type-small` covers every kind of secondary text — labels, captions, byte
 counts, hints. Pair it with `.u-dim` or `.u-faint` when a line needs to sit
 above or below its neighbours; that's the whole hierarchy mechanism.
-`.ht-type-eyebrow` is the same size, differing only in case and tracking.
+`.ht-type-eyebrow` is the same size, differing only in case and tracking. That
+uppercase is why an eyebrow cannot label a region with an identifier —
+`loadImageFromImageUrl` becomes `LOADIMAGEFROMIMAGEURL`, and camel case is the
+only thing that made it readable. Set symbol names in `.ht-type-code`, which
+keeps their case; the eyebrow is for words.
 
 **Arrangement** — `.ht-arrange-stack` `.ht-arrange-row` `.ht-arrange-split`
 `.ht-arrange-inline` `.ht-arrange-grid` `.ht-arrange-sidebar`
@@ -175,11 +184,20 @@ above or below its neighbours; that's the whole hierarchy mechanism.
 
 `.ht-media-raw` is not decorative: it sets `image-rendering: pixelated`, and
 encoded imagery must never be smoothed — an interpolated pixel misreports the
-payload. `.ht-arrange-layer` stacks children in one grid cell (reconstruction
-under encoded overlay, waveform under playhead) so the tallest still sizes the
-box. `.ht-media-flush` opts a canvas or image out of the base framing — no
-border, no surface — for imagery that is pure subject matter, like an overlay
-canvas or a reveal.
+payload. When that is the only thing you mean, and the element is already sized
+and framed, reach for the `.u-pixelated` utility instead; the hypertoken is a
+whole framing decision that happens to include it.
+
+`image-rendering` inherits, which is the utility's real use: put `.u-pixelated`
+on a `figure` and it covers a canvas a script appends into it later. A class on
+the element itself cannot, because nothing gives an injected canvas a class —
+and a smoothed one is not a cosmetic bug, it is the payload rendered wrong.
+
+`.ht-arrange-layer` stacks children in one grid cell (reconstruction under
+encoded overlay, waveform under playhead) so the tallest still sizes the box.
+`.ht-media-flush` opts a canvas or image out of the base framing — no border,
+no surface — for imagery that is pure subject matter, like an overlay canvas or
+a reveal.
 
 There is no effects category. This system has no shadows, blurs or overlays;
 `.ht-surface-hatch` is its only texture, for inert or unavailable regions.
@@ -303,7 +321,7 @@ with `--ht-list-max`.
 ## 5. Utilities
 
 `.u-grow` `.u-fixed` `.u-full` `.u-inline` `.u-truncate` `.u-nowrap` `.u-dim`
-`.u-faint` `.u-end` `.u-sr-only`
+`.u-faint` `.u-end` `.u-pixelated` `.u-sr-only`
 
 `.u-inline` is the escape from full-width defaults: `progress`, `range` and
 `.status` fill their container on their own line by design, and this lets one
@@ -397,6 +415,59 @@ that consumes it, not the page that set it.
 with its own backdrop and one sharing the page's, a rail, and the decode
 pulse. It paints every work with a canvas at load, so it needs no assets and
 opens straight off disk.
+
+## The reference
+
+`amplib-docs.css` is the third file: the same language as the tool, spoken at
+reading distance. It exists because the amplib package documentation is not a
+tool screen — it is read rather than operated, and the examples on it are live
+tool UI that has to keep working.
+
+That last point is why it is a fork and not a new vocabulary. Every class name
+is identical to the tool file's, so a `.field`, a `.panel` or a `.code` block
+can be pasted straight into its own documentation and simply comes out bigger.
+The gallery could afford new nouns because a room shares nothing with an
+encoder; a reference page shares almost everything.
+
+| | tool | reference |
+| ---------- | -------------- | ---------------- |
+| secondary  | 10px           | 12px             |
+| body       | 12px           | 14px             |
+| code       | 10px (chrome)  | 14px (the subject) |
+| section    | —              | 20px             |
+| page title | 24px, upper    | 32px, case kept  |
+| density    | `compact` mode | none             |
+
+Four rungs instead of three, because a document has page, section and step
+where a tool has a banner and then flat rows. Nothing is uppercased but the
+eyebrow: what a reference names is usually an identifier, and case is the only
+thing that makes `loadImageFromImageUrl` or `@amplib/cosmos` readable — the one
+rule this file breaks with the tool language, and the reason it is a separate
+file rather than a set of overrides.
+
+Three recipes exist only here:
+
+| recipe       | for                                                        |
+| ------------ | ---------------------------------------------------------- |
+| `.doc`       | the reference page; each `> section` is one entry, with a rule above it |
+| `.signature` | the type contract an entry documents — unframed dim code   |
+| `.entry`     | a name and the line about it, on an index where many share one section |
+
+`.entry` exists because the two page shapes disagree about what a section is.
+On a reference page a section _is_ an entry, and needs no wrapper. On an index,
+one section holds nineteen of them, and the section's own rhythm puts a
+description exactly as far from its name as from the next name — belonging to
+neither. `.entry` is the tighter inner group.
+
+`.signature` is the one place code is not `pre-wrap`: a signature is a single
+logical line that should wrap to the column, and authoring it across several
+source lines must not put that indentation on the page.
+
+**The cost, stated plainly.** This is a fork, so the two files drift. A fix to
+the base layer or a new recipe has to be made twice, and nothing enforces that.
+It is the same trade this library already takes with recipes restating their
+hypertokens: duplication is cheaper than a build step until it isn't. The
+signal to reconsider is a third consumer, not a second one.
 
 ## Extending it
 

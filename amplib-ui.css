@@ -80,7 +80,13 @@
        (--ht-text-small) or the one title on the page (--ht-text-display).
        Hierarchy below that is carried by ink weight, tracking and case — a
        monospaced two-value system reads worse, not better, when you split the
-       difference between 11px and 12px. */
+       difference between 11px and 12px.
+
+       Reference documentation needs a fourth rung and a bigger scale all
+       round; that is amplib-docs.css, a sibling file, and deliberately not a
+       mode of this one. A tool screen is a banner and then flat rows, and a
+       heading size living in this scale is a heading size that ends up on a
+       settings rail. */
     --ht-text-small: 0.625rem; /* 10px */
     --ht-text-ui: 0.75rem; /* 12px */
     --ht-text-display: 1.5rem; /* 24px */
@@ -239,12 +245,17 @@
 @layer amplib.hypertokens {
   /* typography ------------------------------------------------------------ */
 
+  /* Each typography hypertoken declares the whole group it owns — case and
+     tracking included — so composing one onto any element lands the same way.
+     Without that, .ht-type-prose on an <h2> keeps the heading's uppercase, and
+     the class silently means something different depending on what it is on. */
   .ht-type-ui {
     font-family: var(--ht-font-mono);
     font-size: var(--ht-text-ui);
     font-weight: 400;
     line-height: var(--ht-leading-ui);
     letter-spacing: var(--ht-track-none);
+    text-transform: none;
     font-variant-numeric: tabular-nums;
   }
 
@@ -257,6 +268,7 @@
     font-weight: 400;
     line-height: var(--ht-leading-ui);
     letter-spacing: var(--ht-track-none);
+    text-transform: none;
     color: var(--ht-ink-faint);
     font-variant-numeric: tabular-nums;
   }
@@ -285,7 +297,10 @@
   .ht-type-prose {
     font-family: var(--ht-font-mono);
     font-size: var(--ht-text-ui);
+    font-weight: 400;
     line-height: var(--ht-leading-prose);
+    letter-spacing: var(--ht-track-none);
+    text-transform: none;
     max-inline-size: var(--ht-measure);
     text-wrap: pretty;
   }
@@ -293,7 +308,10 @@
   .ht-type-code {
     font-family: var(--ht-font-mono);
     font-size: var(--ht-text-small);
+    font-weight: 400;
     line-height: var(--ht-leading-ui);
+    letter-spacing: var(--ht-track-none);
+    text-transform: none;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     tab-size: 2;
@@ -1147,7 +1165,10 @@
     background-color: var(--ht-paper);
   }
 
-  /* doc: prose page rhythm — sections apart, content within ------------------ */
+  /* doc: prose page rhythm — sections apart, content within ------------------
+     A tool's own prose: a readme screen, an about panel, release notes. Full
+     reference documentation is a different job with a different scale, and it
+     has its own stylesheet — amplib-docs.css. */
   .doc {
     display: flex;
     flex-direction: column;
@@ -1214,8 +1235,16 @@
     display: none;
   }
 
+  /* Full ink, because .code sets the block to dim and a link is emphasis. The
+     hover has to be restated with it: this rule lives in a later layer than the
+     base link styles, so without it the inversion keeps its ink background and
+     loses its paper text — an invisible link. */
   .code a {
     color: var(--ht-ink);
+  }
+
+  .code a:hover {
+    color: var(--ht-paper);
   }
 
   /* panel: bordered region with an optional header bar --------------------- */
@@ -1638,6 +1667,13 @@
 
   .u-nowrap {
     white-space: nowrap;
+  }
+
+  /* Never smooth this image. Separate from .ht-media-raw, which pixelates as
+     part of a whole framing decision — sometimes the only thing you mean is
+     that the pixels are the payload, and an interpolated one misreports it. */
+  .u-pixelated {
+    image-rendering: pixelated;
   }
 
   .u-dim {
